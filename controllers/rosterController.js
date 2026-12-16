@@ -2,7 +2,6 @@ import { User } from "../model/user.js";
 import bcrypt from "bcrypt";
 import _ from "lodash";
 
-// Only these athlete fields may leave the server — never the password hash.
 const publicAthletes = {
   path: "athletes",
   select: "username firstName lastName",
