@@ -49,7 +49,7 @@ const update{{Resource}} = async (req: Request, res: Response) => {
   const {{resource}} = await {{Resource}}.findOneAndUpdate(
     { _id: req.params.{{resource}}Id, coach: req.user!._id, athlete: req.params.athleteId },
     { $set: req.body },
-    { new: true, runValidators: true }, // runValidators: findOneAndUpdate skips schema validation by default
+    { returnDocument: "after", runValidators: true }, // runValidators: findOneAndUpdate skips schema validation by default
   );
   if (!{{resource}}) {
     return res.status(404).json({ message: "{{Resource}} not found or access denied." });
