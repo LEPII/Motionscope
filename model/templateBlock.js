@@ -24,7 +24,7 @@ const savedBlockTemplateSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
 });
 
-savedBlockTemplateSchema.pre("validate", function (next) {
+savedBlockTemplateSchema.pre("validate", function () {
   if (this.blockSchedule && this.blockSchedule.length > 0 && this.days) {
     for (const week of this.blockSchedule) {
       if (
@@ -36,11 +36,10 @@ savedBlockTemplateSchema.pre("validate", function (next) {
           `Each 'dailySchedule' must have ${this.days.length} items, matching the number of selected 'days'.`,
           week
         );
-        return next();
+        return;
       }
     }
   }
-  next();
 });
 
 const SavedBlockTemplate = mongoose.model(

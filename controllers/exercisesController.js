@@ -216,7 +216,7 @@ const updateExercise = async (req, res) => {
       const updatedExercise = await Exercise.findByIdAndUpdate(
         exerciseId,
         { $set: updates },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
       return res.send(updatedExercise);
     } else {
@@ -231,7 +231,7 @@ const updateExercise = async (req, res) => {
       const updatedExercise = await Exercise.findByIdAndUpdate(
         exerciseId,
         { $set: updates },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
       return res.send(updatedExercise);
     } else {

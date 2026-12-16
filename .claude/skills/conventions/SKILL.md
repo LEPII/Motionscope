@@ -13,6 +13,7 @@ Worked examples — read before generating a model or router:
 
 ## 0. Language and runtime
 
+- **Runtime: Node 22** (`.nvmrc`, `engines.node >= 22`, same as CI) and **Mongoose 9**. Run `nvm use` first — on Node 18 the MongoDB 7 driver crashes at import (`ArrayBuffer.prototype.resizable`).
 - **All new backend code is TypeScript.** Existing `.js` files are converted after the MVP, so the app runs mixed JS + TS until then. ESM throughout (`"type": "module"`).
 - Imports keep the **`.js` extension**, even when the target is a `.ts` file (`import { Block } from "../model/block.js"`). NodeNext resolution requires it, and leaving it off is exactly what broke `routes/templateBlocks.js` (ERR_MODULE_NOT_FOUND).
 - Express types: `import type { Request, Response } from "express"`. `req.user` is typed by declaration merging (`types/express.d.ts`, §9). In a handler behind `auth`, use `req.user!` — the middleware chain guarantees it.
@@ -44,7 +45,8 @@ Every enum is an `as const` array named `<thing>Enum` in `constants/<resource>.t
 - **Model name** in `mongoose.model()` is PascalCase singular and must equal every `ref:` string pointing at it. `"exercise"` vs `ref: "Exercise"` is a live bug (#21) — populate silently fails.
 - **Types:** `type Foo = InferSchemaType<typeof fooSchema>`, `type FooDoc = HydratedDocument<Foo>`. Don't hand-write a parallel interface; it drifts.
 - **`unique` only on top-level fields.** `unique: true` inside a sub-schema builds a collection-wide index on the nested path (#27). For "unique within this document", validate in `pre("validate")`.
-- Cross-field rules → validators / `pre("validate")` + `this.invalidate(...)`. Rules needing a DB read → `pre("save")`, passing an `Error` with `err.status = 409` to `next` (see the overlap check in `model/block.js`). error.js maps `status` to the response code.
+- Cross-field rules → validators / `pre("validate")` + `this.invalidate(...)`. Rules needing a DB read → `async` `pre("save")` that **throws** an `Error` with `err.status = 409` (see the overlap check in `model/block.js`). error.js maps `status` to the response code.
+- **Hooks never take `next`** — Mongoose 9 removed it. Sync hooks just `return`; async hooks `await` and `throw`. `function (next) { …; next(); }` crashes on Mongoose 9.
 - Index the fields you filter and sort on, compound where queries combine them (`fooSchema.index({ athlete: 1, createdAt: -1 })`).
 
 ## 4. Joi validation
@@ -118,7 +120,10 @@ export { getFoo };
 - Server-owned fields come from context: `Foo.create({ ...req.body, coach: req.user!._id, athlete: req.params.athleteId })`.
 - Compare ObjectIds with `.equals()` (`foo.coach.equals(req.user!._id)`), never `===` against a string (#25).
 - Check for `null` after every lookup before touching the result (#26).
-- Updates: `findOneAndUpdate(scope, { $set: req.body }, { new: true, runValidators: true })`, or load → mutate → `save()` when `pre("save")` hooks must run.
+- Updates: `findOneAndUpdate(scope, { $set: req.body }, { returnDocument: "after", runValidators: true })`, or load → mutate → `save()` when `pre("save")` hooks must run.
+  - **`returnDocument: "after"` on every `findOneAndUpdate` / `findByIdAndUpdate` whose result you send or use.** The default is `"before"` — the response would show the old data. Pass it per call; don't set it globally with `mongoose.set("returnDocument", …)` (hidden from the reader, and tests/scripts that skip startup get the opposite behavior). `new: true` is the deprecated Mongoose 8 spelling — don't use it.
+  - **`runValidators: true` whenever the update writes client input.** Update queries skip schema validators by default, so without it a PATCH can store values `save()` would reject (#34). Server-built updates (`$addToSet` an id, `$set` a boolean) can omit it.
+  - Result unused (reply is just `{ message }`)? Use `updateOne` instead.
 - Writes spanning multiple documents that must succeed together use a session + transaction.
 - Log with `import { logger } from "../utils/logger.js"`, never `console.log`, never from `"winston"` directly (#3, #24).
 
@@ -152,6 +157,7 @@ Numbers refer to the project bug backlog.
 | `controllers/rosterController.js` | `res.send("string")`; string vs ObjectId compare (#15, #25) | `{ message }` JSON; `.equals()` |
 | `model/exercise.js`, `model/compDay.js` | model name ≠ ref string (#21); nested `unique` (#27) | PascalCase name; unique only top-level |
 | `controllers/templateBlockController.js` | logger from `"winston"`, undeclared vars (#3) | `utils/logger.js` |
+| `controllers/questionnairesController.js` | `findByIdAndUpdate` writes client input without `runValidators`; unscoped by owner (#34) | `runValidators: true`; scope the filter by owner |
 
 ## 9. Mixed JS/TS setup (prerequisite, lives on its own branch)
 

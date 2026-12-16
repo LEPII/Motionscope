@@ -1,6 +1,9 @@
 {
   "name": "backend",
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "main": "index.js",
   "scripts": {
@@ -17,8 +20,7 @@
     "joi-objectid": "^4.0.2",
     "jsonwebtoken": "^9.0.2",
     "lodash": "^4.17.21",
-    "mongodb": "^6.8.0",
-    "mongoose": "^8.5.4",
+    "mongoose": "^9.13.6",
     "winston": "^3.17.0"
   }
 }

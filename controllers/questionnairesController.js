@@ -23,7 +23,7 @@ const updateQuestionnaire = async (req, res) => {
   const questionnaire = await Questionnaire.findByIdAndUpdate(
     req.params.id,
     update,
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!questionnaire) return res.status(404).send("Questionnaire not found");

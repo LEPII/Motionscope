@@ -2,13 +2,15 @@ import { User } from "../model/user.js";
 import bcrypt from "bcrypt";
 import _ from "lodash";
 
+const publicAthletes = {
+  path: "athletes",
+  select: "username firstName lastName",
+};
+
 const getRosterList = async (req, res) => {
   const coachId = req.user._id;
 
-  const coach = await User.findById(coachId).populate({
-    path: "athletes",
-    select: "username firstName lastName",
-  });
+  const coach = await User.findById(coachId).populate(publicAthletes);
 
   if (!coach) {
     return res.status(403).json({ message: "Coach not found." });
@@ -40,8 +42,8 @@ const addAthleteToRoster = async (req, res) => {
   const coach = await User.findByIdAndUpdate(
     coachId,
     { $addToSet: { athletes: athleteId } },
-    { new: true }
-  ).populate("athletes");
+    { returnDocument: "after" }
+  ).populate(publicAthletes);
 
   if (!coach) {
     return res.status(404).send("Coach not found.");
@@ -76,8 +78,8 @@ const deleteAthleteFromRoster = async (req, res) => {
   const updatedCoach = await User.findByIdAndUpdate(
     coachId,
     { $pull: { athletes: athleteId } },
-    { new: true }
-  ).populate("athletes");
+    { returnDocument: "after" }
+  ).populate(publicAthletes);
 
   if (!updatedCoach) {
     return res.status(404).send("Coach not found.");
@@ -122,8 +124,8 @@ const deleteSelfFromTheCoachRoster = async (req, res) => {
   const updatedCoach = await User.findByIdAndUpdate(
     coachId,
     { $pull: { athletes: athleteId } },
-    { new: true }
-  ).populate("athletes");
+    { returnDocument: "after" }
+  ).populate(publicAthletes);
 
   if (!updatedCoach) {
     return res.status(404).send("Coach not found.");

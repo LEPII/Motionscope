@@ -132,7 +132,7 @@ const toggleProgramArchive = async (req, res) => {
     },
     { $set: { isArchived: archive } },
     {
-      new: true,
+      returnDocument: "after",
     }
   );
 

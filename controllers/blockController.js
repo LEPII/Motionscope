@@ -158,7 +158,7 @@ const toggleBlockArchive = async (req, res) => {
       coach: coachId, 
     },
     { $set: { isArchived: archive } },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!block) {
