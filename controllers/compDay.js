@@ -138,7 +138,7 @@ const updateCoachCompDay = async (req, res) => {
     compDayId,
     { $set: updates },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   );

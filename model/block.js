@@ -174,7 +174,7 @@ const blockSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-blockSchema.pre("validate", function (next) {
+blockSchema.pre("validate", function () {
   if (this.blockSchedule && this.blockSchedule.length > 0 && this.days) {
     for (const week of this.blockSchedule) {
       if (
@@ -186,14 +186,13 @@ blockSchema.pre("validate", function (next) {
           `Each 'dailySchedule' must have ${this.days.length} items, matching the number of selected 'days'.`,
           week
         );
-        return next();
+        return;
       }
     }
   }
-  next();
 });
 
-blockSchema.pre("save", async function (next) {
+blockSchema.pre("save", async function () {
   const Block = mongoose.model("Block");
 
   const overlappingBlock = await Block.findOne({
@@ -211,10 +210,8 @@ blockSchema.pre("save", async function (next) {
       `Athlete already has a block overlapping this period: ${overlappingBlock.blockName}`
     );
     err.status = 409;
-    return next(err);
+    throw err;
   }
-
-  next();
 });
 
 const Block = mongoose.model("Block", blockSchema);

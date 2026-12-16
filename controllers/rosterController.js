@@ -42,7 +42,7 @@ const addAthleteToRoster = async (req, res) => {
   const coach = await User.findByIdAndUpdate(
     coachId,
     { $addToSet: { athletes: athleteId } },
-    { new: true }
+    { returnDocument: "after" }
   ).populate(publicAthletes);
 
   if (!coach) {
@@ -78,7 +78,7 @@ const deleteAthleteFromRoster = async (req, res) => {
   const updatedCoach = await User.findByIdAndUpdate(
     coachId,
     { $pull: { athletes: athleteId } },
-    { new: true }
+    { returnDocument: "after" }
   ).populate(publicAthletes);
 
   if (!updatedCoach) {
@@ -124,7 +124,7 @@ const deleteSelfFromTheCoachRoster = async (req, res) => {
   const updatedCoach = await User.findByIdAndUpdate(
     coachId,
     { $pull: { athletes: athleteId } },
-    { new: true }
+    { returnDocument: "after" }
   ).populate(publicAthletes);
 
   if (!updatedCoach) {
