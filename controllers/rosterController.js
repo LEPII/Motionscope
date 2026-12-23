@@ -100,7 +100,6 @@ const deleteSelfFromTheCoachRoster = async (req, res) => {
       .json({ message: "Coach not found, or you're not on their roster." });
   }
 
-  // Don't send the coach's roster back — it would expose the other athletes.
   res.status(200).json({ message: "You have left the coach's roster." });
 };
 
